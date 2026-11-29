@@ -1,6 +1,6 @@
 name: Publish NuGet package
 
-# Veröffentlicht EduPlatform.SharedKernel nach GitHub Packages,
+# Veröffentlicht EduPlatform.SharedKernel und EduPlatform.SharedKernel.Hosting nach GitHub Packages,
 # sobald ein Tag wie v1.0.0 gepusht wird. Die Version kommt aus dem Tag.
 on:
   push:
@@ -21,16 +21,23 @@ jobs:
           dotnet-version: '8.0.x'
 
       - name: Restore
-        run: dotnet restore EduPlatform.SharedKernel.csproj
+        run: |
+          dotnet restore EduPlatform.SharedKernel.csproj
+          dotnet restore Hosting/EduPlatform.SharedKernel.Hosting.csproj
 
       - name: Build
-        run: dotnet build EduPlatform.SharedKernel.csproj -c Release --no-restore -p:Version=${GITHUB_REF_NAME#v}
+        run: |
+          dotnet build EduPlatform.SharedKernel.csproj -c Release --no-restore -p:Version=${GITHUB_REF_NAME#v}
+          dotnet build Hosting/EduPlatform.SharedKernel.Hosting.csproj -c Release --no-restore -p:Version=${GITHUB_REF_NAME#v}
 
       - name: Test
         run: dotnet test tests/EduPlatform.SharedKernel.Tests -c Release
 
       - name: Pack
-        run: dotnet pack EduPlatform.SharedKernel.csproj -c Release --no-build -p:Version=${GITHUB_REF_NAME#v} -o out
+        # Hosting depends on the core package with the same version (ProjectReference -> package dependency)
+        run: |
+          dotnet pack EduPlatform.SharedKernel.csproj -c Release --no-build -p:Version=${GITHUB_REF_NAME#v} -o out
+          dotnet pack Hosting/EduPlatform.SharedKernel.Hosting.csproj -c Release --no-build -p:Version=${GITHUB_REF_NAME#v} -o out
 
       - name: Push to GitHub Packages
         run: >

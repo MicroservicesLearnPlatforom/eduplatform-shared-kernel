@@ -25,15 +25,23 @@ public class CorrelationIdMiddleware
     {
         // Reuse the incoming correlation ID (from gateway/client) or
         // generate a new one so every request has a stable trace ID.
-        var correlationId = context.Request.Headers[HeaderName].FirstOrDefault()
-            ?? Guid.NewGuid().ToString();
+        var incoming = context.Request.Headers[HeaderName].FirstOrDefault();
+        // the value ends up in every log line: accept only short, plain ids from outside
+        var correlationId = IsSafe(incoming) ? incoming! : Guid.NewGuid().ToString();
 
         CorrelationContext.Current = correlationId;
         context.Response.Headers[HeaderName] = correlationId;
 
-        await _next(context);
+        // E-05: every log line written during this request carries the id (Serilog LogContext)
+        using (Serilog.Context.LogContext.PushProperty("CorrelationId", correlationId))
+            await _next(context);
 
         // Clear so the AsyncLocal doesn't bleed into thread-pool reuse.
         CorrelationContext.Current = null;
     }
+
+    internal static bool IsSafe(string? value)
+        => !string.IsNullOrEmpty(value)
+           && value.Length <= 64
+           && value.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.' or ':');
 }

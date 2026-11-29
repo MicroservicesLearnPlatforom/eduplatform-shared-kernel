@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Paket 2 "ServiceDefaults" (1.7.0): everything a service host needs - kept OUT of the core package so that
+    Domain/Application projects do not pull Serilog, OpenTelemetry, Swagger, Polly & co. (NU1605 downgrades).
+    Referenced by the API project (and Infrastructure for AddEduPlatformResilience / UseEduPlatformSqlServer).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>true</IsPackable>
+    <PackageId>EduPlatform.SharedKernel.Hosting</PackageId>
+    <Version>1.7.0</Version>
+    <RootNamespace>EduPlatform.SharedKernel</RootNamespace>
+    <Description>Service defaults for EduPlatform microservices: auth, health, observability, resilience</Description>
+    <RepositoryUrl>https://github.com/MicroservicesLearnPlatforom/eduplatform-shared-kernel</RepositoryUrl>
+    <Authors>EduPlatform</Authors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../EduPlatform.SharedKernel.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="8.10.0" />
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.9.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.9.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.9.0" />
+    <PackageReference Include="prometheus-net.AspNetCore" Version="8.2.1" />
+    <PackageReference Include="Serilog.AspNetCore" Version="8.0.3" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
+  </ItemGroup>
+
+</Project>

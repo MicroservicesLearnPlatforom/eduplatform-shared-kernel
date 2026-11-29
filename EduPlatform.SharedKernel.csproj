@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <IsPackable>true</IsPackable>
     <PackageId>EduPlatform.SharedKernel</PackageId>
-    <Version>1.6.0</Version>
+    <Version>1.7.0</Version>
     <Description>Shared kernel for EduPlatform microservices</Description>
     <RepositoryUrl>https://github.com/MicroservicesLearnPlatforom/eduplatform-shared-kernel</RepositoryUrl>
     <Authors>EduPlatform</Authors>
@@ -21,6 +21,8 @@
     <!-- S-07: central access-token revocation (Auth/TokenRevocation.cs) -->
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.0" />
     <PackageReference Include="StackExchange.Redis" Version="2.7.4" />
+    <!-- 1.7.0: CorrelationIdMiddleware pushes the id into the Serilog LogContext (core Serilog, no M.E.* dependencies) -->
+    <PackageReference Include="Serilog" Version="3.1.1" />
   </ItemGroup>
 
   <ItemGroup>
@@ -28,6 +30,10 @@
     <Compile Remove="tests/**" />
     <None Remove="tests/**" />
     <EmbeddedResource Remove="tests/**" />
+    <!-- 1.7.0: Hosting/ is the separate package EduPlatform.SharedKernel.Hosting (API/Infrastructure only) -->
+    <Compile Remove="Hosting/**" />
+    <None Remove="Hosting/**" />
+    <EmbeddedResource Remove="Hosting/**" />
   </ItemGroup>
 
   <ItemGroup>
