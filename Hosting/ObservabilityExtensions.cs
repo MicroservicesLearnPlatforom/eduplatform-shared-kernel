@@ -15,9 +15,8 @@ namespace EduPlatform.SharedKernel.Hosting;
 /// <item>Serilog: readable console output in Development, one JSON object per line elsewhere; every line carries
 ///   <c>Service</c> and - inside a request - <c>CorrelationId</c> (see <see cref="Http.CorrelationIdMiddleware"/>).</item>
 /// <item>OpenTelemetry tracing for ASP.NET Core, HttpClient and MassTransit: W3C trace context flows across
-///   services and TraceId/SpanId appear in every log line. No exporter yet (the old console exporter flooded
-///   the logs); add the OTLP exporter once a collector (Jaeger/Tempo) runs - newer OpenTelemetry packages need
-///   Microsoft.Extensions 9.x, so that is a separate step.</item>
+///   services and TraceId/SpanId appear in every log line. Exported via OTLP when
+///   <c>OTEL_EXPORTER_OTLP_ENDPOINT</c> is set (docker compose: Jaeger, UI on http://localhost:16686).</item>
 /// <item>Prometheus metrics on <c>/metrics</c> (prometheus-net, scraped by monitoring/prometheus.yml).</item>
 /// </list>
 /// </summary>
@@ -48,6 +47,9 @@ public static class ObservabilityExtensions
                                        && !ctx.Request.Path.StartsWithSegments("/metrics"))
                  .AddHttpClientInstrumentation()
                  .AddSource("MassTransit");
+                // endpoint, protocol and headers come from the standard OTEL_EXPORTER_OTLP_* variables
+                if (!string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))
+                    t.AddOtlpExporter();
             });
 
         return builder;
